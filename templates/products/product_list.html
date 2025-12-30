@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block section %}
+<!-- Myntra-style Product Grid with Cart & Buy Now -->
+<section class="py-8 md:py-12 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <h2 class="text-3xl md:text-4xl font-playfair font-bold text-center text-primary-dark mb-8 md:mb-10">
+            Our Products
+        </h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            {% for product in products %}
+            <article class="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 group">
+                <!-- Image + Wishlist -->
+                <div class="relative h-64 sm:h-72 md:h-80 overflow-hidden">
+                    <img src="{% if product.image %}{{ product.image.url }}{% else %}https://via.placeholder.com/300{% endif %}"
+                         alt="{{ product.name }}"
+                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+
+                    <!-- Wishlist -->
+                    <form action="{% url 'wishlist_add' product.id %}" method="post" class="absolute top-3 right-3">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="w-9 h-9 md:w-10 md:h-10 bg-white rounded-full flex items-center justify-center shadow-md hover:bg-primary hover:text-white transition z-10"
+                                title="Add to Wishlist">
+                            <i class="far fa-heart text-base md:text-lg"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Card Body -->
+                <div class="p-3 md:p-4">
+                    <p class="text-xs uppercase tracking-wider text-gray-500 mb-1">Brand</p>
+                    <h3 class="text-sm md:text-base font-semibold text-gray-800 line-clamp-2 mb-2">
+                        {{ product.name }}
+                    </h3>
+
+                    <!-- Price -->
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="text-lg md:text-xl font-bold text-primary">₹{{ product.price }}</span>
+                        <span class="text-xs md:text-sm text-gray-500 line-through">₹{{ product.price|floatformat:0|add:500 }}</span>
+                        <span class="text-xs md:text-sm font-medium text-red-600">(40% OFF)</span>
+                    </div>
+
+                    <!-- Rating -->
+                    <div class="flex items-center text-xs md:text-sm mb-3">
+                        <div class="flex text-yellow-400">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
+                        </div>
+                        <span class="ml-1 text-gray-600">(4.2 • 1.2k)</span>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-2">
+                        <!-- Add to Cart -->
+                        <form action="{% url 'cart_add' product.id %}" method="post" class="flex-1">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="w-full bg-primary text-white py-2 rounded-md text-sm font-medium hover:bg-primary-dark transition flex items-center justify-center gap-1">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </button>
+                        </form>
+
+                        <!-- Buy Now -->
+                        <form action="{% url 'buy_now' product.id %}" method="post" class="flex-1">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="w-full bg-black text-white py-2 rounded-md text-sm font-medium hover:bg-gray-800 transition">
+                                Buy Now
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <p class="col-span-full text-center text-gray-500 py-10 text-lg">No products available.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
